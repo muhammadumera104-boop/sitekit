@@ -30,7 +30,9 @@ function Page({ site }) {
   const looks = site.menu.flatMap((c) => c.items.map((i) => ({ ...i, category: c.name }))).filter((i) => i.image);
   const [open, setOpen] = useState(null);
   const shop = `/${t.slug}/products`;
-  const heroImg = t.hero?.image || looks[0]?.image;
+  // The showcase is the first category: the same model wearing each look, on a transparent background.
+  const showcase = looks.filter((l) => l.category === looks[0]?.category).slice(0, 6);
+  const story = useRef(null);
 
   return (
     <>
@@ -48,18 +50,8 @@ function Page({ site }) {
       </header>
 
       <main>
-        <section className="vl-hero">
-          <div className="vl-hero-copy">
-            <span className="vl-eye">Styling, reimagined</span>
-            <h1>{t.hero?.title || 'Your style.'}<em>{t.hero?.subtitle || 'Thoughtfully curated.'}</em></h1>
-            <p>{t.branding?.tagline}</p>
-            <a className="vl-btn" href="#process">Discover the edit <span aria-hidden="true">→</span></a>
-          </div>
-          {heroImg && <img className="vl-hero-model" src={big(heroImg, 900, 1200)} alt={`A ${t.name} look`} />}
-        </section>
-
-        {looks.length > 0 && <Process looks={looks.filter((l) => l.category === looks[0].category).slice(0, 5)} onShop={setOpen} />}
-        {looks.length > 0 && <Wardrobe looks={looks} onShop={setOpen} shop={shop} />}
+        {showcase.length > 0 && <Story t={t} looks={showcase} onShop={setOpen} apiRef={story} />}
+        {showcase.length > 0 && <Wardrobe looks={showcase} onShop={setOpen} onTry={(i) => story.current?.(i)} shop={shop} />}
 
         <section className="vl-approach" id="approach">
           <span className="vl-eye">Our approach</span>
@@ -96,17 +88,25 @@ function Page({ site }) {
   );
 }
 
-function Process({ looks, onShop }) {
+// One pinned screen driven by scroll, measured in viewport heights:
+// 0-1 the model leaps out of the hero and lands on white, 1-1.8 title, 1.8-2.6 the wardrobe corridor
+// rushes in, then each further STEP screens she changes into the next look.
+const START = 2.6;
+const STEP = 0.7;
+const ease = (n) => n * n * (3 - 2 * n);
+
+function Story({ t, looks, onShop, apiRef }) {
   const ref = useRef(null);
-  const [p, setP] = useState(0);
+  const [s, setS] = useState(0);
+  const [{ active, prev }, setLook] = useState({ active: 0, prev: -1 });
   useEffect(() => {
     let frame = 0;
     const read = () => {
       frame = 0;
       const el = ref.current;
       if (!el) return;
-      const r = el.getBoundingClientRect();
-      setP(clamp(-r.top / Math.max(1, r.height - window.innerHeight)));
+      const max = (el.offsetHeight - window.innerHeight) / window.innerHeight;
+      setS(Math.min(max, Math.max(0, -el.getBoundingClientRect().top / window.innerHeight)));
     };
     const on = () => { if (!frame) frame = requestAnimationFrame(read); };
     read();
@@ -115,34 +115,49 @@ function Process({ looks, onShop }) {
     return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(frame); };
   }, []);
 
-  const rack = clamp((p - 0.12) / 0.18); // corridor fades in
-  const active = Math.min(looks.length - 1, Math.floor(clamp((p - 0.36) / 0.64) * looks.length));
-  const look = looks[active];
-  // Clicking a card scrolls to that look, so the scroll position stays the single source of truth.
+  const next = Math.min(looks.length - 1, Math.max(0, Math.floor((s - START) / STEP)));
+  useEffect(() => { setLook((c) => (c.active === next ? c : { active: next, prev: c.active })); }, [next]);
+
+  // Scrolling is the single source of truth, so picking a look just scrolls to its stretch.
   const go = (i) => {
-    const el = ref.current;
-    const top = el.getBoundingClientRect().top + window.scrollY;
-    const at = 0.36 + 0.64 * ((i + 0.5) / looks.length);
-    window.scrollTo({ top: top + at * (el.offsetHeight - window.innerHeight), behavior: 'smooth' });
+    const top = ref.current.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + (START + STEP * (i + 0.5)) * window.innerHeight, behavior: 'smooth' });
   };
+  apiRef.current = go;
+
+  const jump = clamp(s);
+  const up = jump < 0.45 ? ease(jump / 0.45) : 1 - ease((jump - 0.45) / 0.55);
+  const speed = Math.sin(Math.PI * clamp(jump < 0.45 ? jump / 0.45 : (jump - 0.45) / 0.55));
+  const title = clamp((s - 0.85) / 0.25) * (1 - clamp((s - 1.7) / 0.25));
+  const rack = ease(clamp((s - 1.8) / 0.8));
+  const ready = s > START - 0.15;
+  const look = looks[active];
 
   return (
-    <section className="vl-process" id="process" ref={ref} style={{ height: `${260 + looks.length * 55}vh` }}>
+    <section className="vl-story" id="process" ref={ref} style={{ height: `${(START + STEP * looks.length + 1) * 100}vh` }}>
       <div className="vl-stage">
-        <div className="vl-rack" style={{ opacity: rack }} aria-hidden="true">
+        <div className="vl-front" style={{ opacity: 1 - clamp(s / 0.5) }} aria-hidden="true" />
+        <div className="vl-rack" style={{ opacity: clamp(rack * 1.6), transform: `scale(${0.35 + rack * 0.65})` }} aria-hidden="true">
           <div className="l" /><div className="r" /><div className="floor" />
         </div>
-        <div className="vl-title" style={{ opacity: 1 - rack }}>
+
+        <div className="vl-hero-copy" style={{ opacity: 1 - clamp(s / 0.3), transform: `translateY(${-s * 30}vh)`, visibility: s > 0.3 ? 'hidden' : 'visible' }}>
+          <span className="vl-eye">Styling, reimagined</span>
+          <h1>{t.hero?.title || 'Your style.'}<em>{t.hero?.subtitle || 'Thoughtfully curated.'}</em></h1>
+          <p>{t.branding?.tagline}</p>
+          <button type="button" className="vl-btn" onClick={() => go(0)}>Discover the edit <span aria-hidden="true">→</span></button>
+        </div>
+        <div className="vl-title" style={{ opacity: title, transform: `translateY(${(1 - title) * 30}px)` }}>
           <span className="vl-eye">The {looks.length} looks</span>
           <h2>The styling <em>process.</em></h2>
         </div>
 
-        <div className="vl-model" style={{ transform: `translateX(-50%) scale(${0.9 + rack * 0.1})` }}>
-          {looks.map((l, i) => <img key={l.id} src={big(l.image, 800, 1200)} alt={i === active ? l.name : ''} className={i === active ? 'on' : ''} />)}
+        <div className="vl-model" style={{ '--side': 1 - ease(clamp(s / 0.9)), transform: `translate(-50%, ${-up * 75}vh) rotate(${up * -5}deg)`, filter: `blur(${(speed * 3).toFixed(1)}px)` }}>
+          {looks.map((l, i) => <img key={l.id} src={l.image} alt={i === active ? `${l.name} on our model` : ''} className={i === active ? 'on' : i === prev ? 'off' : ''} />)}
         </div>
 
-        <div className={`vl-pick ${rack > 0.8 ? 'show' : ''}`}>
-          <span className="vl-eye">Choose your look</span>
+        <div className={`vl-pick ${ready ? 'show' : ''}`}>
+          <span className="vl-eye">Try on a look</span>
           <div className="vl-pick-list">
             {looks.map((l, i) => (
               <button type="button" key={l.id} className={i === active ? 'on' : ''} onClick={() => go(i)} aria-pressed={i === active}>
@@ -151,42 +166,57 @@ function Process({ looks, onShop }) {
             ))}
           </div>
         </div>
-        <div className={`vl-detail ${rack > 0.8 ? 'show' : ''}`} aria-live="polite">
+        <div className={`vl-detail ${ready ? 'show' : ''}`} aria-live="polite">
           <span className="vl-eye">Selected look</span>
           <h3>{look.name}</h3>
           <p>{look.description}</p>
           <strong>{money(look.salePrice ?? look.price)}</strong>
           <button type="button" className="vl-btn" onClick={() => onShop(look)}>Shop this look <span aria-hidden="true">→</span></button>
         </div>
-        <div className="vl-hint" style={{ opacity: p < 0.95 ? 1 : 0 }}>Scroll to restyle</div>
+        <div className="vl-hint">Scroll to restyle</div>
       </div>
     </section>
   );
 }
 
-function Wardrobe({ looks, onShop, shop }) {
+// Vertical scroll slides the looks sideways while the section is pinned.
+function Wardrobe({ looks, onShop, onTry, shop }) {
+  const ref = useRef(null);
   const row = useRef(null);
-  const move = (d) => row.current?.scrollBy({ left: d * row.current.clientWidth * 0.7, behavior: 'smooth' });
+  useEffect(() => {
+    const on = () => {
+      const el = ref.current;
+      const r = row.current;
+      if (!el || !r) return;
+      const over = Math.max(0, r.scrollWidth - r.parentElement.clientWidth);
+      el.style.height = `${window.innerHeight + over}px`;
+      const p = clamp(-el.getBoundingClientRect().top / Math.max(1, over));
+      r.style.transform = `translateX(${-p * over}px)`;
+    };
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); };
+  }, [looks.length]);
   return (
-    <section className="vl-wardrobe" id="wardrobe">
-      <div className="vl-ward-head">
-        <div><span className="vl-eye">The wardrobe</span><h2>Every look, <em>ready to wear.</em></h2></div>
-        <div className="vl-arrows">
-          <span>{looks.length} looks</span>
-          <button type="button" onClick={() => move(-1)} aria-label="Previous looks">←</button>
-          <button type="button" onClick={() => move(1)} aria-label="More looks">→</button>
+    <section className="vl-wardrobe" id="wardrobe" ref={ref}>
+      <div className="vl-ward-pin">
+        <div className="vl-ward-head">
+          <div><span className="vl-eye">The wardrobe</span><h2>Every look, <em>ready to wear.</em></h2></div>
+          <Link className="vl-link" href={shop}>See the full shop →</Link>
+        </div>
+        <div className="vl-window">
+          <div className="vl-row" ref={row}>
+            {looks.map((l, i) => (
+              <article className="vl-card" key={l.id}>
+                <button type="button" className="ph" onClick={() => onTry(i)} aria-label={`Try on ${l.name}`}><img src={l.image} alt={l.name} /><span>Try it on</span></button>
+                <span className="nm">{l.name}</span>
+                <button type="button" className="pr" onClick={() => onShop(l)}>{money(l.salePrice ?? l.price)} · Add to bag</button>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
-      <div className="vl-row" ref={row}>
-        {looks.map((l) => (
-          <button type="button" className="vl-card" key={l.id} onClick={() => onShop(l)}>
-            <span className="ph"><img src={l.image} alt={l.name} loading="lazy" /></span>
-            <span className="nm">{l.name}</span>
-            <span className="pr">{l.category} · {money(l.salePrice ?? l.price)}</span>
-          </button>
-        ))}
-      </div>
-      <Link className="vl-link" href={shop}>See the full shop →</Link>
     </section>
   );
 }
