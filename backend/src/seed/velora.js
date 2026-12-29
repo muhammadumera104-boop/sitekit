@@ -13,7 +13,7 @@ const un = (id, w = 800, h = 1200) => `https://images.unsplash.com/photo-${id}?w
 const SIZE = { name: 'Size', required: true, multiple: false, options: ['XS', 'S', 'M', 'L', 'XL'].map((name) => ({ name, price: 0 })) };
 const look = (name, description, price, photo, tags = []) => ({ name, description, price, image: un(photo), tags, optionGroups: [SIZE] });
 
-// The first five looks are the ones shown in the scroll showcase.
+// All looks by category; ORDER below picks the showcase ones.
 const LOOKS = [
   { name: 'Street Edit', items: [
     look('Weekend Ease', 'Relaxed graphic tee, denim mini and high-top sneakers.', 8900, '1780566758417-22c8f59db792', ['featured']),
@@ -30,8 +30,8 @@ const LOOKS = [
     look('After Dark', 'Black blazer with wide-leg trousers.', 15900, '1704642406929-ea6d2099f063'),
   ] },
 ];
-// Showcase order (the home page takes the first five products).
-const ORDER = ['Weekend Ease', 'Modern Classic', 'Power Tailoring', 'Longline Layers', 'Shirt & Tie'];
+// Showcase order: the home page scroll shows the first category. Keep it to white-background photos.
+const ORDER = ['Weekend Ease', 'Modern Classic', 'Power Tailoring', 'Shirt & Tie'];
 
 (async () => {
   const email = (process.env.VELORA_OWNER_EMAIL || '').trim().toLowerCase();

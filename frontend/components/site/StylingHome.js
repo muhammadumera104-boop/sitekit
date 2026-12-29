@@ -58,7 +58,7 @@ function Page({ site }) {
           {heroImg && <img className="vl-hero-model" src={big(heroImg, 900, 1200)} alt={`A ${t.name} look`} />}
         </section>
 
-        {looks.length > 0 && <Process looks={looks.slice(0, 5)} onShop={setOpen} />}
+        {looks.length > 0 && <Process looks={looks.filter((l) => l.category === looks[0].category).slice(0, 5)} onShop={setOpen} />}
         {looks.length > 0 && <Wardrobe looks={looks} onShop={setOpen} shop={shop} />}
 
         <section className="vl-approach" id="approach">
