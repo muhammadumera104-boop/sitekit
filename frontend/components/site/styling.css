@@ -81,7 +81,7 @@
 @media (max-width: 860px) {
   .vl-nav nav { display: none; }
   .vl-nav .vl-btn { display: none; }
-  .vl-front { background-image: linear-gradient(0deg, rgba(139, 108, 78, .4), rgba(139, 108, 78, 0) 14%), linear-gradient(0deg, #efe6da 26%, rgba(239, 230, 218, .2) 60%), url(https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=900&q=70&auto=format); }
+  .vl-front { background-image: linear-gradient(0deg, rgba(139, 108, 78, .4), rgba(139, 108, 78, 0) 14%), linear-gradient(0deg, #efe6da 36%, rgba(239, 230, 218, .55) 43%, rgba(239, 230, 218, .15) 64%), url(https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=900&q=70&auto=format); }
   .vl-hero-copy { top: auto; bottom: 24px; right: 16px; }
   /* At the top of the page she stands above the headline, feet on the floor tone; later she moves to the centre stage. */
   .vl-model { left: 50%; height: calc(64vh - var(--side) * 14vh); bottom: calc(16vh + var(--side) * 25vh); }
