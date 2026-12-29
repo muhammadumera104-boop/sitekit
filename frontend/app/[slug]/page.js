@@ -2,6 +2,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { getSite } from '@/lib/server';
 import { storeMeta, storeViewport } from '@/lib/meta';
 import SiteView from '@/components/site/SiteView';
+import StylingHome from '@/components/site/StylingHome';
 import Unavailable from '@/components/site/Unavailable';
 import VisitBeacon from '@/components/site/VisitBeacon';
 
@@ -22,5 +23,6 @@ export default async function TenantHome({ params }) {
   if (error === 'MOVED') permanentRedirect(`/${message}`);
   if (error === 'NOT_FOUND') notFound();
   if (!site) return <Unavailable code={error} />;
-  return <><SiteView site={site} /><VisitBeacon slug={params.slug} path="/" /></>;
+  const Home = site.tenant.businessType === 'styling' ? StylingHome : SiteView;
+  return <><Home site={site} /><VisitBeacon slug={params.slug} path="/" /></>;
 }
