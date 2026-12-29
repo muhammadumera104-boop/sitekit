@@ -44,7 +44,7 @@
 
 /* item modal */
 .im-bg { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 90; display: grid; place-items: center; padding: 16px; }
-.im { display: grid; grid-template-columns: 1fr 1fr; width: min(820px, 100%); max-height: 92vh; background: #fff; border-radius: 20px; overflow: hidden; color: #222; }
+.im { display: grid; grid-template-columns: 1fr 1fr; width: min(820px, 100%); max-height: 92vh; max-height: calc(100dvh - 32px); background: #fff; border-radius: 20px; overflow: hidden; color: #222; }
 .im-img { position: relative; background: #f1f1f1; min-height: 260px; }
 .im-img img, .im-img .ph { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font-size: 60px; }
 .im-body { padding: 22px; overflow: auto; position: relative; display: flex; flex-direction: column; }
@@ -52,11 +52,23 @@
 .im-x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--primary); color: var(--on-primary, #fff); cursor: pointer; }
 .im-label { font-size: 13px; font-weight: 700; display: block; margin-bottom: 4px; }
 .im textarea, .site textarea { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 10px; font: inherit; resize: vertical; background: #fff; color: #222; }
-.im-foot { margin-top: auto; padding-top: 14px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-@media (max-width: 700px) { .im { grid-template-columns: 1fr; overflow: auto; } .im-img { min-height: 200px; max-height: 240px; } }
+.im-foot { margin: auto -22px -22px; padding: 14px 22px calc(14px + env(safe-area-inset-bottom)); position: sticky; bottom: -22px; z-index: 2; background: #fff; border-top: 1px solid #eee; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.im-foot .cta { flex: 1 1 160px; }
+/* On phones the picture sits on top and only the details scroll, so "Add to cart" is always in view at the bottom. */
+@media (max-width: 700px) {
+  .im-bg { padding: 12px; }
+  .im { display: flex; flex-direction: column; overflow: hidden; }
+  .im-img { flex: none; min-height: 0; height: min(220px, 30dvh); }
+  .im.styled .im-img { height: min(300px, 38dvh); }
+  .im-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px 18px 22px; }
+  .im-foot { margin: auto -18px -22px; padding-left: 18px; padding-right: 18px; bottom: -22px; }
+}
+.im.styled .im-img { background: #f1ebe3; }
+.im-img .fr-model-wrap.in-modal { height: 100%; min-height: 320px; border: 0; background: none; padding: 12px 8px 4px; }
+@media (max-width: 700px) { .im-img .fr-model-wrap.in-modal { min-height: 0; } }
 
 /* cart drawer */
-.drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 80; }
+.drawer-bg { position: fixed; inset: 0; height: 100vh; height: 100dvh; background: rgba(0,0,0,.5); z-index: 80; }
 .drawer { position: absolute; top: 0; right: 0; bottom: 0; width: min(420px, 100%); background: #fff; color: #222; display: flex; flex-direction: column; box-shadow: -10px 0 40px rgba(0,0,0,.25); }
 .drawer-head { background: var(--primary); color: var(--on-primary, #fff); padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; font-size: 17px; }
 .drawer-head button { background: rgba(255,255,255,.2); border: 0; color: inherit; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; }
@@ -64,7 +76,7 @@
 .cart-line2 { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
 .cart-line2 .nm { font-weight: 700; }
 .cart-line2 .note { width: 100%; margin-top: 6px; padding: 6px 10px; border: 1px solid #eee; border-radius: 8px; font-size: 12px; background: #fafafa; }
-.drawer-foot { padding: 14px 18px 18px; border-top: 1px solid #eee; background: #fcfcfc; }
+.drawer-foot { padding: 14px 18px calc(18px + env(safe-area-inset-bottom)); border-top: 1px solid #eee; background: #fcfcfc; }
 .sum { display: flex; justify-content: space-between; padding: 3px 0; font-size: 14px; }
 .sum.save { color: #067647; }
 .sum.grand { font-size: 18px; font-weight: 800; border-top: 1px dashed #ddd; margin-top: 6px; padding-top: 10px; color: var(--primary); }

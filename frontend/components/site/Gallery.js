@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import SafeImage from './SafeImage';
 
 export default function Gallery({ images, alt }) {
   const [i, setI] = useState(null);
@@ -18,7 +19,7 @@ export default function Gallery({ images, alt }) {
       <div className="gal">
         {images.map((g, n) => (
           <button key={g.id} className="gal-item" onClick={() => setI(n)} aria-label={`Open photo ${n + 1}`}>
-            <img src={g.url} alt={g.caption || alt} loading="lazy" />
+            <SafeImage src={g.url} alt={g.caption || alt} />
           </button>
         ))}
       </div>
@@ -26,7 +27,7 @@ export default function Gallery({ images, alt }) {
         <div className="lightbox" role="dialog" aria-modal="true" onClick={() => setI(null)}>
           <button className="lb-btn lb-close" aria-label="Close">✕</button>
           <button className="lb-btn lb-prev" aria-label="Previous" onClick={(e) => { e.stopPropagation(); setI((i - 1 + images.length) % images.length); }}>‹</button>
-          <img src={images[i].url} alt={images[i].caption || alt} onClick={(e) => e.stopPropagation()} />
+          <SafeImage src={images[i].url} alt={images[i].caption || alt} loading="eager" className="lightbox-image" onClick={(e) => e.stopPropagation()} />
           <button className="lb-btn lb-next" aria-label="Next" onClick={(e) => { e.stopPropagation(); setI((i + 1) % images.length); }}>›</button>
         </div>
       )}

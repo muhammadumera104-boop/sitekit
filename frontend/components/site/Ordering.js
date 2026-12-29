@@ -28,7 +28,7 @@ const write = (k, v) => { try { if (v === null || v === undefined) localStorage.
 const lineKey = (id, options = []) => `${id}|${options.map((o) => o.optionId).sort().join(',')}`;
 
 // Holds the customer's delivery location, cart, promo code and sign-in for one store, and renders the location picker + cart drawer.
-export function OrderingProvider({ slug, menuSlug = 'menu', menu, features = {}, ordering = {}, locations = [], preview = false, children }) {
+export function OrderingProvider({ slug, menuSlug = 'menu', menu, features = {}, ordering = {}, locations = [], preview = false, styling = false, children }) {
   const locOn = !!features.locations && locations.length > 0;
   const [loc, setLocState] = useState(null);
   const [cart, setCart] = useState({});
@@ -131,7 +131,7 @@ export function OrderingProvider({ slug, menuSlug = 'menu', menu, features = {},
   const toggleWish = (id) => setWish((w) => { const n = w.includes(id) ? w.filter((x) => x !== id) : [...w, id]; write(`wish:${slug}`, n); return n; });
 
   const value = {
-    slug, menuSlug, features, ordering, locations, preview, locOn, loc, area, setLoc, openLocation: () => setPickerOpen(true), ready,
+    slug, menuSlug, features, ordering, locations, preview, styling, locOn, loc, area, setLoc, openLocation: () => setPickerOpen(true), ready,
     cart, lines, count, subtotal, itemsTotal, saved, promo, setPromo, promoOff, totals, minOrder, add, addToLine, changeQty, setNote, clear, reorder,
     orderType, setOrderType, customer, ctoken, signIn, signOut, setCustomer, wish, toggleWish, freeOver, freeDelivery,
     openCart: () => setDrawer(true), closeCart: () => setDrawer(false), cartOn: !!features.cart,

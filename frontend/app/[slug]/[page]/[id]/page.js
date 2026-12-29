@@ -7,6 +7,8 @@ import Unavailable from '@/components/site/Unavailable';
 import AddToCart from '@/components/site/AddToCart';
 import VisitBeacon from '@/components/site/VisitBeacon';
 import { Price } from '@/components/site/StoreCatalog';
+import SafeImage from '@/components/site/SafeImage';
+import { ItemFigure } from '@/components/site/Mannequin';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +43,7 @@ export default async function ItemPage({ params }) {
     <div>
       <p className="crumbs"><Link href={`/${t.slug}`}>Home</Link> › <Link href={listHref}>{isStore ? 'Products' : 'Menu'}</Link>{category && <> › {category.name}</>}</p>
       <div className="detail">
-        <div className="detail-img">{item.image ? <img src={item.image} alt={item.name} /> : <div className="ph big">🍽️</div>}</div>
+        <div className="detail-img">{t.businessType === 'styling' ? <ItemFigure item={item} className="on-page" /> : <SafeImage src={item.image} alt={item.name} className="detail-safe-image" loading="eager" />}</div>
         <div>
           {category && <span className="eyebrow">{category.name}</span>}
           <h1 style={{ fontSize: 'clamp(28px, 4vw, 40px)' }}>{item.name}</h1>

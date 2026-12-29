@@ -10,6 +10,8 @@ import ComplaintForm from './ComplaintForm';
 import Account from './Account';
 import { HeroSlider, FlashSale, Perks, Newsletter, Wishlist } from './HomeBlocks';
 import { money } from '@/lib/util';
+import SafeImage from './SafeImage';
+import FittingRoom from './Fitting';
 
 // Data-driven template renderer (FR-W2): layout comes from the template key, content from the tenant's data.
 // Used for the public site (server rendered) and for the dashboard / wizard live previews (preview=true).
@@ -26,7 +28,7 @@ function Dish({ i, href }) {
   return (
     <Wrap className="dish" {...(href ? { href } : {})}>
       <div className="dish-img">
-        {i.image ? <img src={i.image} alt={i.name} loading="lazy" /> : <div className="ph" aria-hidden="true">🍽️</div>}
+        <SafeImage src={i.image} alt={i.name} />
         {!i.isAvailable ? <span className="ribbon">Unavailable</span> : i.discountPercent > 0 && <span className="ribbon sale">{i.discountPercent}% OFF</span>}
       </div>
       <div className="dish-body">
@@ -95,6 +97,7 @@ export default function SiteView({ site, page, preview = false, detail = null })
   const ext = ['checkout', 'track', 'complaint', 'locations', 'account', 'wishlist'].includes(page) ? page : null; // ordering pages
   const dark = t.theme?.mode !== 'light'; // premium dark storefront by default
   const fashion = t.businessType === 'fashion';
+  const styling = t.businessType === 'styling' && !preview; // styling studios get the fitting room instead of a plain catalog
   const etaText = site.ordering?.etaLabel || (site.ordering?.etaMinutes ? `~${site.ordering.etaMinutes} min` : '');
 
   const nav = [
@@ -132,7 +135,7 @@ export default function SiteView({ site, page, preview = false, detail = null })
 
   return (
     <div className={`site t-${t.templateKey} ${hasHero ? 'has-hero' : ''} ${dark ? 'dark' : ''} ${fashion ? 'biz-fashion' : ''} ${t.announcement ? 'has-ann' : ''}`} style={style}>
-    <OrderingProvider slug={t.slug} menuSlug={menuSlug} menu={site.menu} features={features} ordering={site.ordering} locations={site.locations || []} preview={preview}>
+    <OrderingProvider slug={t.slug} menuSlug={menuSlug} menu={site.menu} features={features} ordering={site.ordering} locations={site.locations || []} preview={preview} styling={styling}>
       {t.announcement && <div className="ann-bar" role="note"><span>{t.announcement.text}</span></div>}
       {preview && <div className="preview-bar">Preview — this is how your website looks{t.status !== 'active' ? ' (not published yet)' : ''}</div>}
       <SiteHeader name={t.name} logo={t.branding?.logo} home={href('')} nav={headerNav} current={current || ''} overHero={hasHero}
@@ -210,7 +213,7 @@ export default function SiteView({ site, page, preview = false, detail = null })
             <div className="cat-tiles">
               {tiles.map((c) => (
                 <Link key={c.id} className="cat-tile" href={catHref(c)}>
-                  {c.img && <img src={c.img} alt="" loading="lazy" />}
+                  {c.img && <SafeImage src={c.img} alt={c.name} />}
                   <span className="go" aria-hidden="true">→</span>
                   <div className="ct"><h3>{c.name}</h3><small>{c.items.length} items</small></div>
                 </Link>
@@ -247,7 +250,7 @@ export default function SiteView({ site, page, preview = false, detail = null })
             {custom.sections.map((s, i) => (
               <div key={i} style={{ margin: '28px 0' }}>
                 {s.heading && s.heading !== custom.title && <h3 className="center">{s.heading}</h3>}
-                {s.image && <img src={s.image} alt="" className="page-img" />}
+                  {s.image && <SafeImage src={s.image} alt={s.heading || custom.title} className="page-img" />}
                 {bodyParas(s.body).map((p, k) => <p key={k} className="lead">{p}</p>)}
               </div>
             ))}
@@ -257,7 +260,7 @@ export default function SiteView({ site, page, preview = false, detail = null })
         {sec.about && t.about && show('about') && (
           <section className="sec alt" id="about"><div className="wrap">
             <div className={`about-grid ${site.gallery[0] ? '' : 'solo'}`}>
-              {site.gallery[0] && <div className="about-media"><img className="about-img" src={site.gallery[0].url} alt={t.name} loading="lazy" /></div>}
+              {site.gallery[0] && <div className="about-media"><SafeImage className="about-img" src={site.gallery[0].url} alt={t.name} /></div>}
               <div>
                 <span className="eyebrow">Our story</span><h2 style={{ textAlign: 'left' }}>About {t.name}</h2>
                 {bodyParas(t.about).map((p, k) => <p key={k} className="lead left">{p}</p>)}
@@ -272,7 +275,8 @@ export default function SiteView({ site, page, preview = false, detail = null })
           </div></section>
         )}
 
-        {sec.menu && current === menuSlug && !detail && (
+        {sec.menu && current === menuSlug && !detail && styling && <FittingRoom menu={site.menu} slug={t.slug} title="Tap a look." accent="She changes." />}
+        {sec.menu && current === menuSlug && !detail && !styling && (
           <section className="sec" id={menuSlug}><div className="wrap">
             <span className="eyebrow center">{isStore ? 'Shop' : 'Our food'}</span>
             <h2>{isStore ? 'Our Products' : 'Our Menu'}</h2>
