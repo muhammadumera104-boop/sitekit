@@ -5,6 +5,7 @@ import './theme.css';
 import './extras.css';
 import './fashion.css';
 import './dark.css';
+import './ux-refine.css';
 import { Plus_Jakarta_Sans, Outfit, Playfair_Display } from 'next/font/google';
 import { AuthProvider } from '@/lib/auth';
 

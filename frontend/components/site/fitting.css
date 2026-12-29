@@ -1,0 +1,67 @@
+/* Fitting room: one model, many looks. Scoped under .fr so other storefronts are untouched. */
+.fr { --pk: var(--primary, #c2416b); --ink: #16130f; position: relative; display: grid; grid-template-columns: minmax(280px, 440px) minmax(0, 1fr); column-gap: clamp(24px, 5vw, 72px); align-items: start; padding: clamp(28px, 5vw, 72px) clamp(16px, 5vw, 72px) 0; background: #fbfaf8; color: var(--ink); font-family: var(--fb, system-ui, sans-serif); }
+.fr * { box-sizing: border-box; }
+.fr-eye { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--pk); }
+.fr-stage { position: sticky; top: 76px; scroll-margin-top: 72px; display: grid; gap: 12px; }
+.fr-model-wrap { height: min(68vh, 620px); height: min(68svh, 620px); background: radial-gradient(ellipse at 50% 38%, #fff, #f1e8de 70%); border: 1px solid #ece8e2; padding: 16px 12px 8px; overflow: hidden; }
+.fr-model { display: block; width: 100%; height: 100%; }
+.fr-worn { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 0; font-size: 12px; color: #6f685f; }
+.fr-worn span { letter-spacing: .12em; text-transform: uppercase; font-size: 10px; margin-right: 4px; }
+.fr-worn b { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--ink); background: #fff; border: 1px solid #ece8e2; padding: 4px 10px 4px 8px; border-radius: 99px; }
+.fr-worn i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .18); flex: none; }
+
+.fr-side h2 { font-family: var(--fh, Georgia, serif); font-weight: 400; font-size: clamp(30px, 4.2vw, 54px); line-height: 1.06; letter-spacing: -.01em; margin: 10px 0 22px; text-align: left; color: var(--ink); }
+.fr-side h2 em { display: block; font-style: italic; }
+.fr-cats { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 12px; margin: 0 -2px 8px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.fr-cats button { flex: none; min-height: 40px; padding: 8px 16px; border: 1px solid #e2dcd3; background: #fff; color: var(--ink); font: 500 13px var(--fb, system-ui); cursor: pointer; border-radius: 99px; white-space: nowrap; }
+.fr-cats button small { opacity: .55; margin-left: 4px; }
+.fr-cats button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.fr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; padding-bottom: 28px; }
+.fr-card { display: grid; gap: 4px; align-content: start; text-align: left; padding: 0 0 10px; background: #fff; border: 1px solid #ece8e2; cursor: pointer; font: inherit; color: var(--ink); transition: transform .25s, box-shadow .25s, border-color .25s; }
+.fr-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(30, 20, 10, .1); }
+.fr-card.on { border-color: var(--pk); box-shadow: 0 0 0 2px var(--pk); }
+.fr-card .th { display: block; aspect-ratio: 1 / 1.5; background: linear-gradient(#f7f1ea, #e9ddd0); overflow: hidden; }
+.fr-card .th img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.fr-card .nm { padding: 0 12px; font-family: var(--fh, Georgia, serif); font-size: 17px; line-height: 1.2; }
+.fr-card .pr { padding: 0 12px; font-size: 12px; color: #6f685f; }
+.fr-card:focus-visible, .fr-cats button:focus-visible, .fr-sizes button:focus-visible, .fr-add:focus-visible, .fr-bag:focus-visible { outline: 3px solid color-mix(in srgb, var(--pk) 55%, white); outline-offset: 2px; }
+
+/* The action bar lives at the end of the section and sticks to the bottom of the screen while the fitting room is on screen. */
+.fr-bar { grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin: 0 calc(-1 * clamp(16px, 5vw, 72px)); padding: 12px clamp(16px, 5vw, 72px) calc(12px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .97); border-top: 1px solid #e6e0d8; box-shadow: 0 -10px 30px rgba(30, 20, 10, .08); backdrop-filter: blur(8px); }
+.fr-info { display: grid; gap: 1px; min-width: 0; flex: 1 1 200px; }
+.fr-info b { font-family: var(--fh, Georgia, serif); font-weight: 400; font-size: 20px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-price { font-size: 14px; color: #5b554d; }
+.fr-sizes { display: flex; gap: 6px; flex: 0 1 auto; flex-wrap: wrap; }
+.fr-sizes button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid #d9d2c8; background: #fff; color: var(--ink); font: 600 13px var(--fb, system-ui); cursor: pointer; border-radius: 4px; }
+.fr-sizes button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.fr-act { display: flex; gap: 8px; margin-left: auto; }
+.fr-add, .fr-bag { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border: 0; font: 600 14px var(--fb, system-ui); cursor: pointer; text-decoration: none; white-space: nowrap; }
+.fr-add { background: var(--pk); color: #fff; min-width: 150px; }
+.fr-add:hover { filter: brightness(.92); }
+.fr-bag { background: #fff; color: var(--ink); border: 1px solid #d9d2c8; }
+.fr-bag b { background: var(--pk); color: #fff; border-radius: 99px; padding: 1px 8px; font-size: 11px; }
+/* The floating "view cart" and WhatsApp buttons would sit on top of the bar, which has its own Bag button. */
+body:has(.fr) .cart-fab { display: none; }
+body:has(.fr) .wa-fab { bottom: 96px; }
+
+@media (max-width: 900px) {
+  .fr { grid-template-columns: minmax(0, 1fr); padding-top: 28px; }
+  .fr-stage { position: static; margin-bottom: 26px; }
+  .fr-model-wrap { height: min(62vh, 560px); height: min(62svh, 560px); }
+  .fr-side h2 { margin-bottom: 16px; }
+  .fr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .fr-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "info bag" "sizes add"; gap: 8px 10px; padding-top: 10px; }
+  .fr-info { grid-area: info; }
+  .fr-info .fr-eye { display: none; }
+  .fr-info b { font-size: 18px; }
+  .fr-sizes { grid-area: sizes; flex-wrap: nowrap; overflow-x: auto; gap: 5px; scrollbar-width: none; }
+  .fr-sizes button { flex: 1 0 40px; min-width: 40px; padding: 0 6px; }
+  .fr-act { display: contents; }
+  .fr-bag { grid-area: bag; min-height: 40px; padding: 0 14px; }
+  .fr-add { grid-area: add; min-width: 0; padding: 0 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .fr-card { transition: none; } }
+
+/* The model on a product page and in the product popup. */
+.fr-model-wrap.on-page { height: min(76vh, 680px); height: min(76svh, 680px); }
+@media (max-width: 700px) { .fr-model-wrap.on-page { height: min(60svh, 520px); } }

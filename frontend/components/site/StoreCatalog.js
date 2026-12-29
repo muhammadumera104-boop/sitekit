@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react';
 import { money } from '@/lib/util';
 import { useOrdering } from './Ordering';
+import SafeImage from './SafeImage';
+import { ItemFigure } from './Mannequin';
 
 // Price block: shows the sale price and the struck-through original when the Discounts feature is on for this store.
 export function Price({ i }) {
@@ -48,8 +50,8 @@ export function ItemModal({ item, onClose }) {
   }
   return (
     <div className="im-bg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="im" role="dialog" aria-modal="true" aria-label={item.name}>
-        <div className="im-img">{item.image ? <img src={item.image} alt={item.name} /> : <div className="ph" aria-hidden="true">🍽️</div>}
+      <div className={`im ${o.styling ? 'styled' : ''}`} role="dialog" aria-modal="true" aria-label={item.name}>
+        <div className="im-img">{o.styling ? <ItemFigure item={item} className="in-modal" /> : <SafeImage src={item.image} alt={item.name} loading="eager" />}
           {item.discountPercent > 0 && <span className="ribbon sale">{item.discountPercent}% OFF</span>}</div>
         <div className="im-body">
           <button className="im-x" onClick={onClose} aria-label="Close">✕</button>
@@ -99,7 +101,7 @@ function Card({ i, cartOn, onOpen }) {
   return (
     <div className="p-card">
       <button className="p-img" onClick={() => onOpen(i)} aria-label={`View ${i.name}`}>
-        {i.image ? <img src={i.image} alt={i.name} loading="lazy" /> : <div className="ph" aria-hidden="true">🍽️</div>}
+        <SafeImage src={i.image} alt={i.name} />
         {!i.isAvailable ? <span className="ribbon">Sold out</span> : i.discountPercent > 0 && <span className="ribbon sale">{i.discountPercent}% OFF</span>}
         {i.rating?.count > 0 && <span className="rating-chip">★ {i.rating.avg}</span>}
       </button>

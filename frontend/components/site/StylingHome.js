@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { OrderingProvider, useOrdering } from './Ordering';
 import { ItemModal } from './StoreCatalog';
 import ContactForm from './ContactForm';
+import FittingRoom from './Fitting';
 import { money } from '@/lib/util';
 import './styling.css';
 
@@ -17,7 +18,7 @@ export default function StylingHome({ site }) {
   const t = site.tenant;
   return (
     <div className="site t-store vl" style={{ '--primary': t.theme?.primary, '--secondary': t.theme?.secondary, '--fh': t.theme?.fontHeading, '--fb': t.theme?.fontBody, '--r': t.theme?.radius, '--on-primary': '#fff' }}>
-      <OrderingProvider slug={t.slug} menuSlug="products" menu={site.menu} features={site.features || {}} ordering={site.ordering} locations={site.locations || []}>
+      <OrderingProvider slug={t.slug} menuSlug="products" menu={site.menu} features={site.features || {}} ordering={site.ordering} locations={site.locations || []} styling>
         <Page site={site} />
       </OrderingProvider>
     </div>
@@ -40,6 +41,7 @@ function Page({ site }) {
         <Link href={`/${t.slug}`} className="vl-logo">{t.name}</Link>
         <nav aria-label="Main">
           <a href="#wardrobe">The wardrobe</a>
+          <a href="#fitting">Fitting room</a>
           <a href="#approach">Our approach</a>
           <Link href={shop}>Services &amp; shop</Link>
         </nav>
@@ -52,6 +54,8 @@ function Page({ site }) {
       <main>
         {showcase.length > 0 && <Story t={t} looks={showcase} onShop={setOpen} apiRef={story} />}
         {showcase.length > 0 && <Wardrobe looks={showcase} onShop={setOpen} onTry={(i) => story.current?.(i)} shop={shop} />}
+
+        <FittingRoom menu={site.menu} slug={t.slug} />
 
         <section className="vl-approach" id="approach">
           <span className="vl-eye">Our approach</span>
